@@ -1,0 +1,45 @@
+BusBookingApi/
+├── BusBookingApi.csproj
+├── Program.cs
+├── appsettings.json
+│
+├── Domain/                          # Clean Architecture: Pure C#, NO dependencies
+│   ├── Entities/
+│   │   ├── User.cs, Bus.cs, Schedule.cs, Seat.cs, Ticket.cs, Invoice.cs
+│   └── Enums/
+│       ├── BusClass.cs, PaymentStatus.cs
+│
+├── Infrastructure/                  # Clean Architecture: External concerns
+│   ├── Data/
+│   │   ├── AppDbContext.cs
+│   │   └── Configurations/          # EF Core Fluent API configurations
+│   └── Services/                    # e.g., EmailService, PaymentGatewayMock
+│
+└── Features/                        # Vertical Slice Architecture: Grouped by Feature
+    ├── Users/
+    │   └── CreateUser/
+    │       ├── CreateUserCommand.cs
+    │       ├── CreateUserValidator.cs
+    │       ├── CreateUserHandler.cs
+    │       └── CreateUserEndpoint.cs
+    └── Bookings/
+        └── BookTicket/
+            ├── BookTicketCommand.cs
+            ├── BookTicketValidator.cs
+            ├── BookTicketHandler.cs      # Contains the business logic & DB transaction
+            └── BookTicketEndpoint.cs     # Minimal API route
+
+
+# 1. Create the Web API project
+dotnet new webapi -n BusBookingApi
+cd BusBookingApi
+
+# 2. Install EF Core & PostgreSQL
+dotnet add package Microsoft.EntityFrameworkCore
+dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
+dotnet add package Microsoft.EntityFrameworkCore.Design
+dotnet add package EFCore.NamingConventions # Converts C# PascalCase to PostgreSQL snake_case
+
+# 3. Install VSA & Validation packages
+dotnet add package MediatR
+dotnet add package FluentValidation.AspNetCore
